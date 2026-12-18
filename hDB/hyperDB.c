@@ -9,11 +9,68 @@ void zero(int8 * buf, int16 size){
     for(p = buf, n = 0; n<size; *p=0, p++, n++ );
 }
 
-
-// temp, will change later
+/*
+some commands user can perform:-
+    select /users/bharat
+    create /users/login
+    insert /users/bharat hey!
+*/
 void childLoop(Client * cli){
-    sleep(1);
+    int8 buf[256];
+    int16 n;
+    int r;
+    int8 * p, * f;
+    int8 cmd[256], folder[256], args[256];
+    zero(cmd, 256); zero(folder, 256); zero(args, 256); zero(buf, 256);
 
+    r = (int)read(cli->s, (char*)buf, 255);
+    if(r <= 0){  ccontinuation = false; return;  }  // client disconnected or read error
+    buf[r] = 0;  // null terminate the received data
+    n = (int16)r;
+    if(n > 254){ n = 254; }
+
+    // getting the command
+    for(p = buf; (*p != 0)  && (n > 0)  &&  (*p != ' ')  &&  (*p != '\n')  &&  (*p != '\r'); p++, n--);
+
+    if((*p) == 0){  // command is filling out the entire buffer
+        strncpy((char*)cmd, (char*)buf, 255);
+        goto end;
+    }
+    else{  // replace ' ' with \0 and store the command till 0 in buffer
+        *p = 0;
+        strncpy((char*)cmd, (char*)buf, 255);
+    }
+
+    // getting the path/folder
+    for(p++, f = p; (*p == ' ') || (*p == '\n') || (*p == '\r'); p++);
+
+    f = p;  // starting position of the folder
+
+    for(; (*p != 0) && (*p != ' ') && (*p != '\n') && (*p != '\r'); p++); // move to the end of the folder or until a ' ' is found
+
+    if(*p){  // folder ends at a ' '
+        *p = 0;
+        strncpy((char*)folder, (char*)f, 255);
+        p++;
+    }
+    else{  // folder is filling out the remaining buffer
+        strncpy((char*)folder, (char*)f, 255);
+        goto end;
+    }
+
+    // getting the arguments
+    while((*p == ' ') || (*p == '\n') || (*p == '\r')){ p++; }
+
+    if(*p){  // arguments are present
+        strncpy((char*)args, (char*)p, 255);
+        for(p = args; (*p != 0) && (*p != '\n') && (*p != '\r'); p++);
+        *p = 0;
+    }
+
+    end:
+        dprintf(cli->s, "\ncmd:\t%s\n", cmd);
+        dprintf(cli->s, "folder:\t%s\n", folder);
+        dprintf(cli->s, "args:\t%s\n", args);
     return;
 }
 
@@ -112,7 +169,7 @@ int main(int argc, char * argv[]){
 
     printf("Shutting down the server\n");
     close(s);
+
+
     
-
-
 }
