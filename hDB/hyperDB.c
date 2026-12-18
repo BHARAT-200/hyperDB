@@ -19,7 +19,7 @@ void childLoop(Client * cli){
 
 void mainLoop(int s){
     struct sockaddr_in client = {0};
-    int32 len;
+    socklen_t len = sizeof(client);
     int s2;
     char * ip;
     int16 port;
@@ -31,16 +31,16 @@ void mainLoop(int s){
         return;
     };
 
-    port = (int16)htons((int)client.sin_port);
+    port = (int16)ntohs((int)client.sin_port);
     ip = inet_ntoa(client.sin_addr);
 
     printf("connection from %s:%d", ip, (int)port);
 
     clientInfo = (Client*)malloc(sizeof(Client));
-    zero((int8 *)clientInfo, (int16)sizeof(Client));
     assert(clientInfo);
+    zero((int8 *)clientInfo, (int16)sizeof(Client));
 
-    clientInfo->s = s;
+    clientInfo->s = s2;
     clientInfo->port = port;
     strncpy(clientInfo->ip, ip, 15);
 
