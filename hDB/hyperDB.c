@@ -4,6 +4,32 @@
 bool scontinuation;
 bool ccontinuation;
 
+cmdHandler handlers [] = {
+    {(int8 *)"hello", handleHello}
+};
+
+Callback getcmd(int8 * cmd){
+    Callback cb;
+    int16 n, arrLen;
+
+    if(sizeof(handlers) < 16){ return 0; }
+    arrLen = sizeof(handlers) / 16;
+    cb = 0;
+
+    for(n = 0; n<arrLen; n++){
+        if(!strcmp((char *)cmd, (char*)handlers[n].cmd)){  // both are equal
+            cb = handlers[n].handler;
+            break;
+        }
+    }
+    return cb;
+}
+
+int32 handleHello(Client * cli, int8 * folder, int8 * args){
+    dprintf(cli->s, "hello %s, \n", folder);
+    return 0;
+}
+
 void zero(int8 * buf, int16 size){
     int8 * p; int16 n;
     for(p = buf, n = 0; n<size; *p=0, p++, n++ );
@@ -29,7 +55,7 @@ void childLoop(Client * cli){
     n = (int16)r;
     if(n > 254){ n = 254; }
 
-    // getting the command
+    // Writing a small parser, getting the command
     for(p = buf; (*p != 0)  && (n > 0)  &&  (*p != ' ')  &&  (*p != '\n')  &&  (*p != '\r'); p++, n--);
 
     if((*p) == 0){  // command is filling out the entire buffer
@@ -152,6 +178,12 @@ int main(int argc, char * argv[]){
     char * sport;
     int16 port;
     int s;
+    Callback x;
+
+    x = getcmd((int8*)"hello");
+    printf("%p\n", x);
+    x = getcmd((int8*)"asdfbj");
+    printf("%p\n", x);
 
     if(argc < 2){  // no port specified
         sport = PORT;
