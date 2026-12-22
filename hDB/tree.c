@@ -18,6 +18,20 @@ void zero(int8 * str, int16 size){
     for(int16 n=0; n<size; str[n] = 0, n++);
 }
 
+int8 * indent(int8 n){
+    static int8 buf[256];  // with static, the buf stays allocated for the entire program life
+    zero(buf, 256);
+    if(n < 1){ return (int8*)""; }
+    assert(n < 125);
+    int16 i; int8 * p;
+
+    for(i=0, p=buf; i<n; i++, p+=2){
+        strncpy((char*)p, "  ", 2);
+    }
+
+    return buf;
+}
+
 Leaf * findLastLinear(Node * parent){
     assert(parent);
     Leaf * l;
@@ -58,13 +72,13 @@ Node * createNode(Node * parent, int8 * path){  // create a node
     return n;
 }
 
-Leaf * createLeaf(Node * parent, int8 * key, int8 * value,int16 count){  // create a leaf and attach at last of a node
+Leaf * createLeaf(Node * parent, int8 * key, int8 * value, int16 count){  // create a leaf and attach at last of a node
     assert(parent);
     Leaf * l, * new;
     int16 size = sizeof(Leaf);
     new = (Leaf*)malloc(size);
-    zero((int8*)new, size);
     assert(new);
+    zero((int8*)new, size);
 
     l = findLast(parent);
     if(!l){  // directly connected
@@ -79,35 +93,70 @@ Leaf * createLeaf(Node * parent, int8 * key, int8 * value,int16 count){  // crea
     new->leftLink = (!l)? (Tree*)parent: (Tree*) l;
     strncpy((char*)new->key, (char*)key, 127);
     new->value = (int8 *)malloc(count);
-    zero(new->value, count);
     assert(new->value);
+    zero(new->value, count);
     strncpy((char*)new->value, (char*)value, count);
     new->size = count;
 
     return new;
 }
 
+void printTree(int fd, Tree * _root){
+    int8 indentation;
+    int8 buf[256];
+    int16 size;
+    Node * n; Leaf * l;
+
+    indentation = 0;
+    for(n = (Node *)_root; n; n = n->leftLink){
+        Print(indent(indentation++));
+        Print(n->path);
+        Print("\n");
+        if(n->rightLink){
+            for(l = n->rightLink; l; l = l->rightLink){
+                Print(indent(indentation));
+                Print(n->path);
+                Print("/");
+                Print(l->key);
+                Print(" -> ");
+                write(fd, (char*)l->value, (int)l->size);
+                Print("\n");
+            }
+        }
+    }
+
+    return;
+
+}
+
 int main(){
-    Node * n, * n2;
+    Node * n, * n2, * n3;
     int8 * key, * value;
     key = (int8*) "Bharat";
     value = (int8*) "100";
     int16 size = (int16)strlen((char*)value);
 
-    n = createNode((Node*)&root.n, (int8 *)"/users"); assert(n);
-    n2 = createNode(n, (int8 *)"/users/login"); assert(n2);
+    n = createNode((Node*)&root.n, (int8 *)"/users");     assert(n);
+    n2 = createNode(n, (int8 *)"/users/login");     assert(n2);
 
 
-    printf("%p\t%p", (void*)n, (void*)n2);
-    printf("%p\t%p", (void*)n, (void*)n2);
+    // printf("%p\t%p", (void*)n, (void*)n2);
+    // printf("%p\t%p", (void*)n, (void*)n2);
 
-    Leaf * l1 = createLeaf(n2, key, value, size); assert(l1);
+    Leaf * l1 = createLeaf(n2, key, value, size);     assert(l1);
     key = (int8*) "Mehek";
     value = (int8*) "101";
     size = (int16)strlen((char*)value);
-    Leaf * l2 = createLeaf(n2, key, value, size); assert(l1);
-    printf("%p\t%s\t%s", (void*)l1, (char*)l1->key ,(char*)l1->value);
-    printf("%p\t%s\t%s", (void*)l2, (char*)l2->key ,(char*)l2->value);
+    Leaf * l2 = createLeaf(n2, key, value, size);     assert(l2);
+    printTree(1, &root);
+
+    
+    n3 = createNode(n2, (int8 *)"/users/main");      assert(n3);
+    Leaf * l3 = createLeaf(n3, key, value, size);     assert(l3);
+    // printf("%p\t%s\t%s", (void*)l1, (char*)l1->key ,(char*)l1->value);
+    // printf("%p\t%s\t%s", (void*)l2, (char*)l2->key ,(char*)l2->value);
+
+    printTree(1, &root);
     free(n);
     free(n2);
 

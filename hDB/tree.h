@@ -21,6 +21,13 @@ Nullptr nullptr = 0;
 #define reterr(x) \
     errno = (x);  \
     return nullptr;
+#define Print(x)                                 \
+        zero(buf, 256);                          \
+        strncpy((char *)buf, (char *)(x), 255);  \
+        size = (int16)strlen((char*) buf);       \
+        if(size){                                \
+            write(fd, (char*)buf, size);         \
+        }
 
 typedef unsigned int int32;
 typedef unsigned short int int16;
@@ -52,3 +59,11 @@ union u_tree{
     Leaf l;
 };
 typedef union u_tree Tree;
+
+void zero(int8 *, int16);
+int8 * indent(int8);
+Leaf * findLastLinear(Node *);
+Node * createNode(Node *, int8 *);
+Leaf * createLeaf(Node *, int8 *, int8 *, int16);
+void printTree(int, Tree *);
+int main(void);
