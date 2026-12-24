@@ -8,6 +8,9 @@
 #include<assert.h>
 #include<errno.h>
 #include<fcntl.h>
+#include<sys/time.h>
+#include<sys/wait.h>
+#include<sys/resource.h>
 
 
 #define TagRoot     1  // 0001
@@ -24,6 +27,7 @@ Nullptr nullptr = 0;
 
 #define NoError     0
 #define ExampleFile "./wl.txt"
+#define ExampleFile2 "./wl_30k.txt"
 
 #define reterr(x) \
     errno = (x);  \
@@ -80,4 +84,13 @@ int8 * exampleDuplicate(int8 *);
 Tree * exampleTree(void);
 int8 * examplePath(int8);
 int32 exampleLeaves(void);
-int main(void);
+int32 exampleSearches(int8 *);
+int main(int, char **);
+
+
+/*
+    CPU time (user mode) consumed by the process
+    30k Random Searches: AVG(1.03 sec, 1.00 sec, 1.02 sec, 1.05 sec, 1.02 sec, 1.03 sec, 1.03 sec, 1.00 sec, 1.00 sec, 1.03 sec) = 1.02 sec
+    1k Random Searches: AVG(0.04 sec, 0.0345 sec, 0.0353 sec, 0.0338 sec, 0.0320 sec, 0.0424 sec, 0.0313 sec, 0.0413 sec, 0.0310 sec, 0.0315 sec) = 35.31 ms
+    Each average is calculated over 10 runs.
+*/
