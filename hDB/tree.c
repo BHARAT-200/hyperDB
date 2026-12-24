@@ -38,7 +38,7 @@ Leaf * findLastLinear(Node * parent){
 
     errno = NoError;
     if(!parent->rightLink){
-        reterr(NoError);
+        return (Leaf*)0;
     }
     for(l = (Leaf*)parent->rightLink; l->rightLink; l = l->rightLink);
 
@@ -101,7 +101,7 @@ Leaf * createLeaf(Node * parent, int8 * key, int8 * value, int16 count){  // cre
     return new;
 }
 
-void printTree(int fd, Tree * _root){
+void printTree(int fd, Tree * _root){  // Print the tree in a good looking manner
     int8 indentation;
     int8 buf[256];
     int16 size;
@@ -118,9 +118,9 @@ void printTree(int fd, Tree * _root){
                 Print(n->path);
                 Print("/");
                 Print(l->key);
-                Print(" -> ");
+                Print(" -> '");
                 write(fd, (char*)l->value, (int)l->size);
-                Print("\n");
+                Print("'\n");
             }
         }
     }
@@ -128,17 +128,17 @@ void printTree(int fd, Tree * _root){
     return;
 
 }
-
 int main(){
-    Node * n, * n2, * n3;
+    Node * n, * n2, * n3, * n4, * n5;
     int8 * key, * value;
+    int16 size;
+
     key = (int8*) "Bharat";
     value = (int8*) "100";
-    int16 size = (int16)strlen((char*)value);
+    size = (int16)strlen((char*)value);
 
     n = createNode((Node*)&root.n, (int8 *)"/users");     assert(n);
     n2 = createNode(n, (int8 *)"/users/login");     assert(n2);
-
 
     // printf("%p\t%p", (void*)n, (void*)n2);
     // printf("%p\t%p", (void*)n, (void*)n2);
@@ -147,19 +147,52 @@ int main(){
     key = (int8*) "Mehek";
     value = (int8*) "101";
     size = (int16)strlen((char*)value);
+
     Leaf * l2 = createLeaf(n2, key, value, size);     assert(l2);
+
     printTree(1, &root);
 
-    
     n3 = createNode(n2, (int8 *)"/users/main");      assert(n3);
     Leaf * l3 = createLeaf(n3, key, value, size);     assert(l3);
-    // printf("%p\t%s\t%s", (void*)l1, (char*)l1->key ,(char*)l1->value);
-    // printf("%p\t%s\t%s", (void*)l2, (char*)l2->key ,(char*)l2->value);
+    printf("\n\nNEW TREE AFTER CHANGES\n\n");
 
     printTree(1, &root);
-    free(n);
-    free(n2);
 
+    // add more leaves to users/main
+    key = (int8*) "Bharat2";
+    value = (int8*) "102";
+    size = (int16)strlen((char*)value);
 
+    Leaf * l4 = createLeaf(n3, key, value, size);     assert(l4);
+    key = (int8*) "Bharat2";
+    value = (int8*) "103";
+    size = (int16)strlen((char*)value);
+
+    Leaf * l5 = createLeaf(n3, key, value, size);     assert(l5);
+
+    // add another node
+    n4 = createNode(n3, (int8 *)"/users/main/settings");     assert(n4);
+    key = (int8*) "theme";
+    value = (int8*) "dark";
+    size = (int16)strlen((char*)value);
+
+    Leaf * l6 = createLeaf(n4, key, value, size);     assert(l6);
+    key = (int8*) "notifications";
+    value = (int8*) "enabled";
+    size = (int16)strlen((char*)value);
+
+    Leaf * l7 = createLeaf(n4, key, value, size);     assert(l7);
+
+    // add one more node
+    n5 = createNode(n4, (int8 *)"/users/main/settings/security");     assert(n5);
+    key = (int8*) "password";
+    value = (int8*) "protected";
+    size = (int16)strlen((char*)value);
+
+    Leaf * l8 = createLeaf(n5, key, value, size);     assert(l8);
+    
+    printf("\n\nTREE AFTER MORE INSERTIONS\n\n");
+    printTree(1, &root);
     return 0;
+
 }
