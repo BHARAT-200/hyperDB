@@ -22,8 +22,7 @@
 #define findNode(x)     findNodeLinear(x)
 #define lookup(x,y)     lookupLinear(x,y)
 
-typedef void* Nullptr;  // nullptr is a reserved keyword in C23, please compile with C17
-Nullptr nullptr = 0;
+#define nullptr ((void*)0)
 
 #define NoError     0
 #define ExampleFile "./wl.txt"
@@ -70,6 +69,9 @@ union u_tree{
     Leaf l;
 };
 typedef union u_tree Tree;
+
+// Global root node (defined in tree.c)
+extern Tree root;
 
 void zero(int8 *, int16);
 int8 * indent(int8);

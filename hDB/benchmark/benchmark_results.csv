@@ -1,0 +1,55 @@
+Running benchmarks for size=100, iterations=1000...
+Completed size=100
+Running benchmarks for size=1000, iterations=1000...
+Completed size=1000
+Running benchmarks for size=5000, iterations=100...
+Completed size=5000
+Running benchmarks for size=10000, iterations=50...
+Completed size=10000
+
+All benchmarks completed successfully.
+# hyperDB Linear Search Benchmarks
+# Format: operation,dataset_size,iterations,mean_ns,median_ns
+operation,dataset_size,iterations,mean_ns,median_ns
+# Lookup benchmarks for size=100, iterations=1000
+lookup_first,100,1000,19.00,0.00
+lookup_middle,100,1000,154.00,0.00
+lookup_last,100,1000,275.00,0.00
+lookup_missing,100,1000,234.00,0.00
+lookup_random,100,1000,147.00,0.00
+# Update benchmarks for size=100, iterations=1000
+update_first,100,1000,37.00,0.00
+update_middle,100,1000,30.00,0.00
+update_last,100,1000,26.00,0.00
+node_lookup,100,1000,301.00,0.00
+# Lookup benchmarks for size=1000, iterations=1000
+lookup_first,1000,1000,19.00,0.00
+lookup_middle,1000,1000,3202.00,3000.00
+lookup_last,1000,1000,6454.00,6000.00
+lookup_missing,1000,1000,6391.00,6000.00
+lookup_random,1000,1000,2845.00,3000.00
+# Update benchmarks for size=1000, iterations=1000
+update_first,1000,1000,46.00,0.00
+update_middle,1000,1000,66.00,0.00
+update_last,1000,1000,49.00,0.00
+node_lookup,1000,1000,4435.00,4000.00
+# Lookup benchmarks for size=5000, iterations=100
+lookup_first,5000,100,20.00,0.00
+lookup_middle,5000,100,14450.00,14000.00
+lookup_last,5000,100,28840.00,29000.00
+lookup_missing,5000,100,29290.00,29000.00
+lookup_random,5000,100,14410.00,15000.00
+# Update benchmarks for size=5000, iterations=100
+update_first,5000,100,50.00,0.00
+update_middle,5000,100,80.00,0.00
+update_last,5000,100,60.00,0.00
+# Lookup benchmarks for size=10000, iterations=50
+lookup_first,10000,50,20.00,0.00
+lookup_middle,10000,50,85240.00,84000.00
+lookup_last,10000,50,118080.00,113000.00
+lookup_missing,10000,50,118040.00,113000.00
+lookup_random,10000,50,50840.00,25000.00
+# Update benchmarks for size=10000, iterations=50
+update_first,10000,50,60.00,0.00
+update_middle,10000,50,40.00,0.00
+update_last,10000,50,20.00,0.00
